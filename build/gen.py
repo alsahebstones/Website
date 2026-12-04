@@ -2,6 +2,7 @@
 import json, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
+VER = "1796418875"
 SITE = "https://alsahebstones.com"
 PHONE_DISPLAY = "02-2226067"
 PHONE_TEL = "+97022226067"
@@ -372,7 +373,7 @@ def shell(lang, slug, body, ld_extra=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@700;800&family=Heebo:wght@400;600;800&family=Inter:wght@400;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v={VER}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="{'home' if not slug else 'inner'}">
@@ -400,7 +401,7 @@ def shell(lang, slug, body, ld_extra=None):
 <div class="fbot"><span>{u['legal']}</span><span>{u['rights']}</span></div>
 </div></footer>
 <div class="mbar"><a href="tel:{PHONE_TEL}">{I['phone']}{u['call']}</a><a href="{url(lang, 'contact')}">{I['quote']}{u['mquote']}</a></div>
-<script src="/site.js" defer></script>
+<script src="/site.js?v={VER}" defer></script>
 </body>
 </html>
 """

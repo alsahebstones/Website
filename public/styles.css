@@ -260,8 +260,6 @@ footer{background:#121110;color:var(--soft);font-size:15px}
  .side{margin:0 -20px 32px;padding:10px 20px}
  .brand img{height:36px}
  .langs,.hright .btn{display:none}
- .menubtn span{display:none}
- .menubtn{width:44px;justify-content:center;padding:0}
  section{padding:72px 0}
  .hero .wrap{padding-top:110px;padding-bottom:48px}
  .heromet div{flex:1 1 100%;padding-top:14px}
