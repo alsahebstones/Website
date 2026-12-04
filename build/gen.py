@@ -100,24 +100,53 @@ L = {
   c_phone="טלפון המפעל", c_addr="כתובת", addr="אזור התעשייה, חברון",
   foot="© אל-סאחב א-תמימי — חברון", mquote="הצעת מחיר"),
 }
-LABEL = {"ar":"عربي","en":"EN","he":"עב"}
+LABEL = {"ar":"AR","en":"EN","he":"עב"}
 e = html.escape
+X = {
+ "ar": dict(caps_e="قدراتنا", caps_h="قطع منحوتة بالسي إن سي", caps_p="كل قطعة بتنقص وبتنحفر حسب الرسمة، وبتوصل الموقع جاهزة للتركيب.",
+   caps=[("كورنيش","لراس الجدران والواجهات"),("نعلات شبابيك","بكل المقاسات والبروفايلات"),("أطراف أبواب ومداخل","إطارات وأقواس"),("أعمدة وتيجان","مستديرة ومربعة"),("درابزين","للدرج والبلكونات"),("قطع ترميم","نسخ تفاصيل قديمة")],
+   photo="الصورة قريباً",
+   why_e="ليش الصاحب", why_h="المصدر، مش الوسيط",
+   why=[("من المحجر للمصنع","حجر خليلي من منطقة المحاجر نفسها، بدون حلقات وسيطة."),("نحت دقيق بالسي إن سي","أي بروفايل أو تفصيلة من الرسمة للحجر."),("مقاسات حسب المشروع","قص وتشطيب على مقاسات كل واجهة."),("خبرة بالتصدير","حجرنا وصل لمشاريع بأمريكا.")],
+   cta_h="عندك مشروع؟ ابعتلنا الرسمة", cta_p="منرد بعرض سعر وتفاصيل التنفيذ بأسرع وقت.",
+   f_services="الخدمات", f_links="روابط", f_contact="تواصل", f_about="مصنع حجر طبيعي في الخليل: حجر خليلي بكل التشطيبات، وكورنيش وقطع منحوتة بالسي إن سي.", rights="كل الحقوق محفوظة"),
+ "en": dict(caps_e="Capabilities", caps_h="CNC-carved stone elements", caps_p="Every piece is cut and carved to the drawing and arrives ready to install.",
+   caps=[("Cornices","Wall tops and facades"),("Window sills","Any size and profile"),("Door & entry surrounds","Frames and arches"),("Columns & capitals","Round and square"),("Balustrades","Stairs and balconies"),("Restoration pieces","Copies of historic details")],
+   photo="Photo coming soon",
+   why_e="Why Al-Saheb", why_h="The source, not the middleman",
+   why=[("Quarry region to factory","Hebron limestone from the quarry region itself, no intermediaries."),("Precise CNC carving","Any profile or detail, from drawing to stone."),("Cut to your project","Cut and finished to each facade's sizes."),("Export experience","Our stone has been shipped to projects in the USA.")],
+   cta_h="Have a project? Send us the drawing", cta_p="We reply with a quote and production details as soon as possible.",
+   f_services="Services", f_links="Links", f_contact="Contact", f_about="Natural stone factory in Hebron: Hebron limestone in every finish, CNC cornices and carved elements.", rights="All rights reserved"),
+ "he": dict(caps_e="יכולות", caps_h="פריטי אבן בעיבוד CNC", caps_p="כל פריט נחתך ומכורסם לפי התוכנית ומגיע מוכן להתקנה.",
+   caps=[("קרניזים","לראש קירות וחזיתות"),("ספי חלון","בכל מידה ופרופיל"),("משקופי כניסה","מסגרות וקשתות"),("עמודים וכותרות","עגולים ומרובעים"),("מעקות אבן","למדרגות ולמרפסות"),("פריטי שימור","העתקת פרטים היסטוריים")],
+   photo="תמונה בקרוב",
+   why_e="למה אל-סאחב", why_h="המקור, לא המתווך",
+   why=[("מאזור המחצבות למפעל","אבן חברון מאזור המחצבות עצמו, בלי מתווכים."),("כרסום CNC מדויק","כל פרופיל או פרט, מהתוכנית לאבן."),("חיתוך לפי הפרויקט","חיתוך ועיבוד למידות של כל חזית."),("ניסיון ביצוא","האבן שלנו יוצאה לפרויקטים בארה״ב.")],
+   cta_h="יש לכם פרויקט? שלחו תוכנית", cta_p="נחזור עם הצעת מחיר ופרטי ביצוע בהקדם.",
+   f_services="שירותים", f_links="קישורים", f_contact="צור קשר", f_about="מפעל אבן טבעית בחברון: אבן חברון בכל העיבודים, קרניזים ופריטים בעיבוד CNC.", rights="כל הזכויות שמורות"),
+}
+TEX = ["t3","t1","t2","t5","t4","t6"]
 
 def page(code):
-    t = L[code]
+    t = {**L[code], **X[code]}
     alts = "".join(f'<link rel="alternate" hreflang="{L[c]["hl"]}" href="{SITE}{L[c]["path"]}">' for c in L) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
     ld = [{"@context":"https://schema.org","@type":"LocalBusiness","name":"الصاحب للحجر والرخام","legalName":"شركة الصاحب التميمي الصناعية التجارية",
-           "alternateName":["Al-Saheb Marble & Stone","Al-Saheb Al-Tamimi Stone"],"url":SITE,"logo":f"{SITE}/logo-light.svg","telephone":PHONE_TEL,
+           "alternateName":["Al-Saheb Marble & Stone","Al-Saheb Al-Tamimi Stone"],"url":SITE,"logo":f"{SITE}/logo-light.svg","image":f"{SITE}/og.png","telephone":PHONE_TEL,
            "address":{"@type":"PostalAddress","streetAddress":"Industrial Zone","addressLocality":"Hebron","addressCountry":"PS"},"description":t["desc"]},
           {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in t["faq"]]}]
     nav = "".join(f'<a href="{h}">{x}</a>' for h,x in t["nav"])
     langs = "".join(f'<a href="{L[c]["path"]}" lang="{c}" hreflang="{c}"' + (' aria-current="page"' if c==code else '') + f'>{LABEL[c]}</a>' for c in L)
-    trust = "".join(f'<span>{I["check"]}{x}</span>' for x in t["trust"])
-    svcs = "".join(f'<article class="svc"><div class="ic">{I[ic]}</div><h3>{h}</h3><p>{p}</p><ul>' + "".join(f"<li>{li}</li>" for li in lis) + '</ul></article>' for ic,h,p,lis in t["services"])
-    stones = "".join(f'<article class="stonecard"><div class="sw" style="background:{c}"></div><div class="t"><h3>{a}</h3><p>{d}</p></div></article>' for a,c,d in t["stones"])
-    fins = "".join(f'<div class="fin"><span class="tex {k}" aria-hidden="true"></span><span><b>{a}</b><small>{b}</small></span></div>' for k,a,b in t["fins"])
+    met = "".join(f'<div><b>{x}</b></div>' for x in t["trust"])
+    svcs = "".join(f'<article class="svc"><div class="n">0{i+1}</div><h3>{h}</h3><div class="body"><p>{p}</p><ul>' + "".join(f"<li>{li}</li>" for li in lis) + '</ul></div></article>' for i,(ic,h,p,lis) in enumerate(t["services"]))
+    n = len(t["caps"])
+    caps = "".join(f'<article class="cap"><div class="ph {TEX[i%6]}"><span>{t["photo"]}</span></div><div class="meta"><small>{i+1:02d} / {n:02d}</small><h3>{a}</h3><p>{b}</p></div></article>' for i,(a,b) in enumerate(t["caps"]))
+    texmap = {"dots":"t1","rock":"t3","lines":"t2","bush":"t6","split":"t5","smooth":"t4","antique":"t3"}
+    fins = "".join(f'<div class="fin"><div class="sw {texmap.get(k,"t4")}"></div><div class="tx"><b>{a}</b><small>{b}</small></div></div>' for k,a,b in t["fins"])
+    why = "".join(f'<li><div><h3>{a}</h3><p>{b}</p></div></li>' for a,b in t["why"])
     steps = "".join(f'<div class="step"><em>0{i+1}</em><h3>{a}</h3><p>{b}</p></div>' for i,(a,b) in enumerate(t["steps"]))
     faq = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in t["faq"])
+    fsv = "".join(f'<li><a href="#services">{h}</a></li>' for _,h,_,_ in t["services"])
+    flk = "".join(f'<li><a href="{h}">{x}</a></li>' for h,x in t["nav"])
     return f"""<!doctype html>
 <html lang="{code}" dir="{t['dir']}">
 <head>
@@ -128,66 +157,80 @@ def page(code):
 <link rel="canonical" href="{SITE}{t['path']}">
 {alts}
 <meta property="og:title" content="{e(t['title'])}"><meta property="og:description" content="{e(t['desc'])}"><meta property="og:url" content="{SITE}{t['path']}"><meta property="og:type" content="website"><meta property="og:image" content="{SITE}/og.png">
-<meta name="theme-color" content="#3B2420">
+<meta name="theme-color" content="#191817">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@700;800&family=Heebo:wght@400;700;800&family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@700;800&family=Heebo:wght@400;600;800&family=Inter:wght@400;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
-<header><div class="wrap bar">
-<a class="brand" href="{t['path']}"><img src="/logo.svg" alt="{e(t['brand'])}" width="240" height="40"></a>
+<header id="top"><div class="wrap bar">
+<a class="brand" href="{t['path']}"><img src="/logo.svg" alt="{e(t['brand'])}" width="312" height="52"></a>
 <nav class="main" aria-label="menu">{nav}</nav>
-<div class="hright"><div class="langs">{langs}</div><a class="hcall" href="tel:{PHONE_TEL}">{I['phone']}{t['call']}</a></div>
+<div class="hright"><div class="langs">{langs}</div><a class="btn gold sm" href="#contact">{t['cta1']}</a></div>
 </div></header>
 <main>
-<section class="hero" style="padding:0"><div class="wrap">
-<div>
+<section class="hero" style="padding:0">
+<div class="art" aria-hidden="true"><img src="/mark-light.svg" alt=""></div><div class="grain"></div>
+<div class="wrap">
 <span class="kicker">{t['kicker']}</span>
 <h1>{t['h1']}</h1>
 <p>{t['intro']}</p>
-<div class="btns"><a class="btn primary" href="#contact">{I['quote']}{t['cta1']}</a><a class="btn ghost" href="tel:{PHONE_TEL}">{I['phone']}<span class="ltr">{PHONE_DISPLAY}</span></a></div>
-<div class="trust">{trust}</div>
-</div>
-<div class="heroart"><img src="/logo-light.svg" alt="" width="620" height="330"></div>
+<div class="btns"><a class="btn gold" href="#contact">{I['quote']}{t['cta1']}</a><a class="btn line" href="tel:{PHONE_TEL}">{I['phone']}<span class="ltr">{PHONE_DISPLAY}</span></a></div>
+<div class="heromet">{met}</div>
 </div></section>
 
 <section id="services"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['s_eyebrow']}</span><h2>{t['s_h']}</h2><p>{t['s_p']}</p></div>
-<div class="services">{svcs}</div>
+<div class="shead"><div><span class="eyebrow">{t['s_eyebrow']}</span><h2>{t['s_h']}</h2></div><p>{t['s_p']}</p></div>
+<div class="svcs">{svcs}</div>
 </div></section>
 
-<section id="stone" class="alt"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['st_eyebrow']}</span><h2>{t['st_h']}</h2><p>{t['st_p']}</p></div>
-<div class="stones">{stones}</div>
+<section id="cnc" class="alt"><div class="wrap">
+<div class="shead"><div><span class="eyebrow">{t['caps_e']}</span><h2>{t['caps_h']}</h2></div><p>{t['caps_p']}</p></div>
+<div class="carousel" id="car">{caps}</div>
+<div class="cnav"><button type="button" aria-label="previous" onclick="slide(-1)">&#8594;</button><button type="button" aria-label="next" onclick="slide(1)">&#8592;</button></div>
 </div></section>
 
 <section id="finishes"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['f_eyebrow']}</span><h2>{t['f_h']}</h2><p>{t['f_p']}</p></div>
-<div class="finishes">{fins}</div>
+<div class="shead"><div><span class="eyebrow">{t['f_eyebrow']}</span><h2>{t['f_h']}</h2></div><p>{t['f_p']} {t['st_p']}</p></div>
+<div class="fins">{fins}</div>
 </div></section>
 
-<section class="alt"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['p_eyebrow']}</span><h2>{t['p_h']}</h2></div>
+<section class="alt"><div class="wrap why">
+<div class="big t3" role="img" aria-label="{t['photo']}"></div>
+<div><span class="eyebrow">{t['why_e']}</span><h2 style="font-size:clamp(28px,3.6vw,46px);margin-bottom:24px">{t['why_h']}</h2><ol>{why}</ol></div>
+</div></section>
+
+<section><div class="wrap">
+<div class="shead"><div><span class="eyebrow">{t['p_eyebrow']}</span><h2>{t['p_h']}</h2></div></div>
 <div class="steps">{steps}</div>
 </div></section>
 
-<section id="faq"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['q_eyebrow']}</span><h2>{t['q_h']}</h2></div>
+<section id="faq" class="alt"><div class="wrap">
+<div class="shead"><div><span class="eyebrow">{t['q_eyebrow']}</span><h2>{t['q_h']}</h2></div></div>
 <div class="faq">{faq}</div>
 </div></section>
 
-<section id="contact" class="contact"><div class="wrap">
-<div class="shead"><span class="eyebrow">{t['c_eyebrow']}</span><h2>{t['c_h']}</h2><p>{t['c_p']}</p></div>
-<div class="cgrid">
-<div class="cbox"><h3>{t['c_phone']}</h3><a class="big ltr" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></div>
-<div class="cbox"><h3>{t['c_addr']}</h3><p>{t['addr']}</p></div>
-</div>
+<section id="contact" class="cta" style="padding:0"><div class="wrap">
+<div><h2>{t['cta_h']}</h2><p>{t['cta_p']}</p></div>
+<div class="btns"><a class="btn gold" href="tel:{PHONE_TEL}">{I['phone']}<span class="ltr">{PHONE_DISPLAY}</span></a></div>
 </div></section>
 </main>
-<footer><div class="wrap"><span>{t['foot']}</span><span class="ltr">alsahebstones.com</span></div></footer>
+<footer><div class="wrap">
+<div class="fgrid">
+<div><img src="/logo-light.svg" alt="{e(t['brand'])}" width="120" height="64"><p>{t['f_about']}</p></div>
+<div><h4>{t['f_services']}</h4><ul>{fsv}</ul></div>
+<div><h4>{t['f_links']}</h4><ul>{flk}</ul></div>
+<div><h4>{t['f_contact']}</h4><ul><li><a class="ltr" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></li><li>{t['addr']}</li><li class="ltr">alsahebstones.com</li></ul></div>
+</div>
+<div class="fbot"><span>{t['foot']}</span><span>{t['rights']}</span></div>
+</div></footer>
 <div class="mbar"><a href="tel:{PHONE_TEL}">{I['phone']}{t['call']}</a><a href="#contact">{I['quote']}{t['mquote']}</a></div>
+<script>
+const h=document.getElementById('top');const f=()=>h.classList.toggle('solid',scrollY>40);addEventListener('scroll',f,{{passive:true}});f();
+function slide(d){{const c=document.getElementById('car');const w=c.querySelector('.cap').offsetWidth+20;const rtl=getComputedStyle(c).direction==='rtl';c.scrollBy({{left:(rtl?-d:d)*w,behavior:'smooth'}});}}
+</script>
 </body>
 </html>
 """
