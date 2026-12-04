@@ -1,169 +1,202 @@
-"""Generates the three language versions of the home page into ../public.
-Edit the strings in L (one dict per language) and run: python3 build/gen.py
-"""
-import json, pathlib
+"""Builds the three language home pages into ../public. Run: python3 build/gen.py"""
+import json, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
 SITE = "https://alsahebstones.com"
 PHONE_DISPLAY = "02-2226067"
 PHONE_TEL = "+97022226067"
 
-PALETTE = ["#EDE3CF", "#E2D3B4", "#D9C9A8", "#CBB287", "#B8955F", "#E9DFCB", "#D4C3A0"]
-PATTERN = [[3,2,4,2],[2,4,3],[4,2,2,3],[2,3,4],[3,4,2,2],[4,3,2]]
-
-def wall():
-    rows = []
-    for i, r in enumerate(PATTERN):
-        spans = "".join(f'<span style="flex:{w};background:{PALETTE[(i*3+j*2)%len(PALETTE)]}"></span>' for j, w in enumerate(r))
-        rows.append(f"<div>{spans}</div>")
-    return "".join(rows)
-
-L = {
- "ar": dict(dir="rtl", path="/", hreflang="ar",
-   title="شركة الصاحب التميمي للحجر | حجر خليلي وكورنيش ونحت سي إن سي — الخليل",
-   desc="مصنع حجر طبيعي في الخليل: حجر خليلي بتشطيبات مسمسم وطبزة وطلطيش وموطبة، كورنيش ونعلات شبابيك وأعمدة بالسي إن سي، قص حسب المقاس، توريد للمقاولين والتجار وتصدير.",
-   brand="الصاحب التميمي للحجر",
-   nav=[("#cnc","الكورنيش والسي إن سي"),("#stone","أنواع الحجر"),("#finishes","التشطيبات"),("#process","طريقة الشغل"),("#contact","تواصل معنا")],
-   kicker="مصنع حجر طبيعي · المنطقة الصناعية، الخليل",
-   h1="حجر الخليل الأصلي،<br>مقصوص ومنحوت حسب مخططك",
-   intro="شركة الصاحب التميمي الصناعية التجارية. بنقص ونشطّب الحجر الخليلي، وبننحت الكورنيش والأعمدة ونعلات الشبابيك بماكينات السي إن سي، للمقاولين والتجار والمشاريع داخل البلاد وللتصدير. حجرنا وصل لمشاريع بأمريكا.",
-   cta1="اطلب عرض سعر", cta2="اتصل بالمصنع",
-   strip=[("المصدر مباشرة","من مصنعنا بالخليل بدون وسطاء"),("نحت بالسي إن سي","كورنيش وأعمدة وقطع حسب الرسمة"),("قص حسب المقاس","للواجهات والأرضيات والدرج"),("تصدير","حجرنا وصل لأمريكا")],
-   cnc_h="الكورنيش والقطع الجاهزة بالسي إن سي",
-   cnc_lead="قطع جاهزة للتركيب بتوصل الموقع مقصوصة ومنحوتة حسب المخطط، فبتوفّر على المقاول وقت وعمال بالموقع. ابعتلنا الرسمة أو صورة القطعة، ومننفذها بالزبط.",
-   cnc=[("كورنيش","لراس الجدران والواجهات"),("نعلات شبابيك","بكل المقاسات"),("أطراف أبواب ومداخل","إطارات وأقواس"),("أعمدة وتيجان","مستديرة ومربعة"),("درابزين","للدرج والبلكونات"),("قطع ترميم","نسخ تفاصيل قديمة من صورة أو قياس")],
-   stone_h="أنواع الحجر", stone_lead="حجر جيري طبيعي من محاجر منطقة الخليل. الألوان والأنواع المتوفرة بتختلف حسب الدفعة، اسألنا عن المتوفر هلأ.",
-   stones=[("حجر خليلي أبيض","#EDE3CF","للواجهات، لون فاتح ثابت"),("حجر أصفر","#D9C29A","دافئ ومناسب للفلل"),("حجر بيج ووردي","#E3C9B8","لمسة لونية للواجهات والأقواس"),("حجر للأرضيات والدرج","#C8C3B8","أملس ومجلّى")],
-   fin_h="التشطيبات",
-   fins=[("مسمسم","سطح منقّط ناعم"),("طبزة","ضرب يدوي بارز"),("طلطيش","خطوط خشنة"),("موطبة","نقر صغير على كل السطح"),("مفجّر","وجه طبيعي خشن"),("أملس ومجلّى","للأرضيات والدرج"),("معتّق","مظهر قديم")],
-   proc_h="من المصنع لموقعك",
-   steps=[("اختيار الحجر","منختار الكتل حسب اللون والصلابة المطلوبة."),("النشر والقص","ماكينات نشر بتقص بمقاسات المشروع."),("التشطيب والنحت","تشطيب الوجه، والنحت بالسي إن سي حسب الرسمة."),("التغليف والتوصيل","على مشاطيح، للموقع أو للشحن والتصدير.")],
-   contact_h="اطلب عرض سعر", contact_lead="ابعتلنا نوع الحجر والكمية والمقاسات أو الرسمة، ومنرد عليك بأسرع وقت.",
-   call="اتصل: ", addr="المنطقة الصناعية، بجانب مسلخ البلدية، الخليل، فلسطين",
-   foot="© شركة الصاحب التميمي الصناعية التجارية — الخليل"),
- "en": dict(dir="ltr", path="/en/", hreflang="en",
-   title="Al-Saheb Al-Tamimi Stone | Hebron Stone, CNC Cornices & Cut-to-Size — Palestine",
-   desc="Direct from the quarry region: Hebron and Jerusalem limestone in all finishes, CNC-carved cornices, window sills, columns and balustrades, cut to size for contractors, distributors and export.",
-   brand="Al-Saheb Al-Tamimi Stone",
-   nav=[("#cnc","CNC & cornices"),("#stone","Stone types"),("#finishes","Finishes"),("#process","How we work"),("#contact","Contact")],
-   kicker="Natural stone factory · Industrial Zone, Hebron",
-   h1="Authentic Hebron stone,<br>cut and carved to your drawings",
-   intro="Al-Saheb Al-Tamimi Industrial & Commercial Co. We cut and finish Hebron limestone and CNC-carve cornices, columns and window sills for contractors, distributors and projects at home and abroad. Our stone has already been shipped to projects in the United States.",
-   cta1="Request a quote", cta2="Call the factory",
-   strip=[("Direct from source","From our Hebron factory, no middlemen"),("CNC carving","Cornices, columns and custom pieces"),("Cut to size","Facades, floors and stairs"),("Export","Shipped to the United States")],
-   cnc_h="CNC cornices and ready-to-install elements",
-   cnc_lead="Pieces arrive on site cut and carved to the drawing, saving contractors time and labour. Send us a drawing or a photo of the piece and we will match it.",
-   cnc=[("Cornices & coping","For wall tops and facades"),("Window sills","Any size"),("Door & entry surrounds","Frames and arches"),("Columns & capitals","Round and square"),("Balustrades","Stairs and balconies"),("Restoration pieces","Copy historic details from a photo or measurement")],
-   stone_h="Stone types", stone_lead="Natural limestone from the Hebron quarry region. Colours vary by batch; ask us what is in stock now.",
-   stones=[("Hebron White","#EDE3CF","Facades, consistent light tone"),("Gold","#D9C29A","Warm tone for villas"),("Beige & Pink","#E3C9B8","Accent facades and arches"),("Floor & stair stone","#C8C3B8","Honed and polished")],
-   fin_h="Finishes",
-   fins=[("Mushamsham","Fine pointed surface"),("Tubza","Hand-dressed, rock-faced"),("Taltish","Rough tooled lines"),("Mutabbe","Bush-hammered texture"),("Split face","Natural rough face"),("Honed & polished","Floors and stairs"),("Antique","Aged look")],
-   proc_h="From our factory to your site",
-   steps=[("Block selection","Blocks chosen for colour and hardness."),("Sawing & cutting","Cut to your project dimensions."),("Finishing & carving","Surface finish and CNC carving to drawing."),("Crating & delivery","Palletised for site delivery or export.")],
-   contact_h="Request a quote", contact_lead="Send the stone type, quantity, sizes or drawing and we will reply as soon as possible.",
-   call="Call: ", addr="Industrial Zone, next to the municipal slaughterhouse, Hebron, Palestine",
-   foot="© Al-Saheb Al-Tamimi Industrial & Commercial Co. — Hebron"),
- "he": dict(dir="rtl", path="/he/", hreflang="he",
-   title="אבן חברון ישירות מהמפעל | קרניזים, ספי חלון ועיבוד CNC — אל-סאחב א-תמימי",
-   desc="אבן חברון ישירות מהמפעל בחברון: עיבודי מסמסם, טובזה, טלטיש ומוטבה, קרניזים, ספי חלון, עמודים ומעקות בעיבוד CNC, חיתוך לפי מידה לקבלנים ולסוחרים.",
-   brand="אל-סאחב א-תמימי — אבן",
-   nav=[("#cnc","קרניזים ו-CNC"),("#stone","סוגי אבן"),("#finishes","עיבודים"),("#process","איך אנחנו עובדים"),("#contact","צור קשר")],
-   kicker="מפעל אבן טבעית · אזור התעשייה, חברון",
-   h1="אבן חברון מקורית,<br>חתוכה ומעובדת לפי התוכנית שלך",
-   intro="חברת אל-סאחב א-תמימי. אנחנו חותכים ומעבדים אבן חברון, ומייצרים קרניזים, עמודים וספי חלון במכונות CNC לקבלנים, לסוחרים ולפרויקטים. האבן שלנו כבר יוצאה לפרויקטים בארצות הברית.",
-   cta1="בקשת הצעת מחיר", cta2="התקשרו למפעל",
-   strip=[("ישירות מהמקור","מהמפעל בחברון, בלי מתווכים"),("עיבוד CNC","קרניזים, עמודים ופריטים לפי תוכנית"),("חיתוך לפי מידה","חזיתות, ריצוף ומדרגות"),("יצוא","האבן שלנו הגיעה לארה״ב")],
-   cnc_h="קרניזים ופריטים מוכנים להתקנה בעיבוד CNC",
-   cnc_lead="הפריטים מגיעים לאתר חתוכים ומעובדים לפי התוכנית, וחוסכים לקבלן זמן וידיים עובדות. שלחו תוכנית או תמונה של הפריט ונייצר אותו בדיוק.",
-   cnc=[("קרניזים וקופינג","לראש קירות וחזיתות"),("ספי חלון","בכל מידה"),("משקופי כניסה ודלתות","מסגרות וקשתות"),("עמודים וכותרות","עגולים ומרובעים"),("מעקות אבן","למדרגות ולמרפסות"),("פריטי שימור","העתקת פרטים ישנים מתמונה או ממידה")],
-   stone_h="סוגי אבן", stone_lead="אבן גיר טבעית מאזור המחצבות של חברון. הגוונים משתנים לפי מנה, שאלו אותנו מה במלאי כעת.",
-   stones=[("חברון לבן","#EDE3CF","לחזיתות, גוון בהיר ואחיד"),("צהוב","#D9C29A","גוון חם לווילות"),("בז׳ וורוד","#E3C9B8","להדגשות וקשתות"),("אבן לריצוף ולמדרגות","#C8C3B8","מוחלקת ומלוטשת")],
-   fin_h="עיבודים",
-   fins=[("מסמסם","משטח עם שקעים קטנים"),("טובזה","סיתות ידני בולט"),("טלטיש","סיתות גס ושטוח"),("מוטבה","שקעים קטנים על כל המשטח"),("מבוקע","פני אבן טבעיים"),("מוחלק ומלוטש","לריצוף ולמדרגות"),("מעותק","מראה עתיק")],
-   proc_h="מהמפעל לאתר שלך",
-   steps=[("בחירת אבן","בוחרים בלוקים לפי גוון וקשיות."),("ניסור וחיתוך","חיתוך למידות הפרויקט."),("עיבוד ו-CNC","עיבוד פני האבן וכרסום לפי תוכנית."),("אריזה ומשלוח","על משטחים, לאתר או ליצוא.")],
-   contact_h="בקשת הצעת מחיר", contact_lead="שלחו סוג אבן, כמות, מידות או תוכנית ונחזור אליכם בהקדם.",
-   call="טלפון: ", addr="אזור התעשייה, חברון",
-   foot="© אל-סאחב א-תמימי — חברון"),
+I = {  # inline stroke icons
+ "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+ "quote": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+ "check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ "cnc": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 40h36M10 40V22h28v18M10 22c0-6 6-10 14-10s14 4 14 10"/><path d="M18 40V30a6 6 0 0 1 12 0v10"/></svg>',
+ "cut": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 16l16-8 16 8-16 8z"/><path d="M8 16v16l16 8 16-8V16M24 24v16"/></svg>',
+ "ship": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 32h40l-5 8H9z"/><path d="M10 32V20h12v12M22 32V14h14v18"/></svg>',
 }
 
-LANG_LABEL = {"ar":"عربي","en":"English","he":"עברית"}
+L = {
+ "ar": dict(dir="rtl", path="/", hl="ar",
+  title="الصاحب للحجر والرخام | حجر خليلي، كورنيش ونحت سي إن سي — مصنع في الخليل",
+  desc="مصنع حجر طبيعي في الخليل: حجر خليلي بتشطيبات مسمسم وطبزة وطلطيش وموطبة، كورنيش ونعلات شبابيك وأعمدة بالسي إن سي، قص حسب المقاس للمقاولين والتجار والتصدير.",
+  brand="الصاحب للحجر والرخام", nav=[("#services","خدماتنا"),("#stone","الحجر"),("#finishes","التشطيبات"),("#faq","أسئلة"),("#contact","تواصل")],
+  call="اتصل بنا", kicker="مصنع حجر طبيعي · الخليل",
+  h1="حجر الخليل الأصلي، مقصوص ومنحوت حسب مخططك",
+  intro="شركة الصاحب التميمي الصناعية التجارية. منقص ومنشطّب الحجر الخليلي، ومننحت الكورنيش والأعمدة ونعلات الشبابيك بماكينات السي إن سي، للمقاولين والتجار والمشاريع داخل البلاد وللتصدير.",
+  cta1="اطلب عرض سعر", trust=["من المصنع مباشرة، بدون وسطاء","نحت بالسي إن سي حسب الرسمة","حجرنا وصل لمشاريع بأمريكا"],
+  s_eyebrow="شو منعمل", s_h="ثلاث خدمات، من مصنع واحد", s_p="من الكتلة الخام لحد القطعة الجاهزة للتركيب.",
+  services=[("cnc","الكورنيش والقطع المنحوتة","قطع جاهزة للتركيب بتوفّر على المقاول وقت وعمال بالموقع.",["كورنيش وكوبينغ لراس الجدران","نعلات شبابيك وأطراف أبواب","أعمدة وتيجان ودرابزين","نسخ تفاصيل قديمة للترميم"]),
+            ("cut","حجر تلبيس حسب المقاس","حجر خليلي بكل التشطيبات، مقصوص على مقاسات مشروعك.",["واجهات فلل وعمارات","أرضيات ودرج","أسوار وجدران استنادية","سماكات حسب الطلب"]),
+            ("ship","توريد وتصدير","توريد للمقاولين والتجار، وتجهيز شحنات للتصدير.",["تغليف على مشاطيح","توصيل للموقع","تجهيز للشحن البحري","عينات قبل الطلب"])],
+  st_eyebrow="الحجر", st_h="أنواع الحجر", st_p="حجر جيري طبيعي من محاجر منطقة الخليل. الألوان بتختلف حسب الدفعة، اسألنا عن المتوفر هلأ.",
+  stones=[("حجر خليلي أبيض","#EDE3CF","للواجهات، لون فاتح ثابت"),("حجر أصفر ذهبي","#D9C29A","دافئ ومناسب للفلل"),("حجر بيج ووردي","#E3C9B8","للواجهات والأقواس"),("حجر للأرضيات والدرج","#CFC8BA","أملس ومجلّى")],
+  f_eyebrow="التشطيبات", f_h="تشطيبات الحجر الخليلي", f_p="بأسمائها اللي بيعرفها كل مقاول.",
+  fins=[("dots","مسمسم","نقر ناعم منتظم"),("rock","طبزة","ضرب يدوي بارز"),("lines","طلطيش","خطوط خشنة متوازية"),("bush","موطبة","نقر صغير على كل السطح"),("split","مفجّر","وجه طبيعي مكسور"),("smooth","أملس ومجلّى","للأرضيات والدرج"),("antique","معتّق","مظهر قديم"),("dots","حسب الطلب","ابعتلنا عينة ومنطابقها")],
+  p_eyebrow="طريقة الشغل", p_h="من المصنع لموقعك",
+  steps=[("ابعتلنا الطلب","نوع الحجر والكمية والمقاسات أو الرسمة."),("عرض سعر وعينة","منرد بعرض سعر، ومنجهز عينة إذا بدك."),("التصنيع","نشر وقص وتشطيب ونحت بالسي إن سي."),("التغليف والتوصيل","على مشاطيح، للموقع أو للتصدير.")],
+  q_eyebrow="أسئلة متكررة", q_h="أسئلة عن الحجر الخليلي",
+  faq=[("شو هو الحجر الخليلي؟","حجر جيري طبيعي بينقطع من محاجر منطقة الخليل، معروف بلونه الفاتح وصلابته، وبيستخدم للواجهات والأرضيات والدرج. بالعبري اسمه אבן חברון، وكثير منه بينباع باسم حجر القدس."),
+       ("شو الفرق بين المسمسم والطبزة والطلطيش؟","المسمسم سطح فيه نقر ناعم ومنتظم. الطبزة ضرب يدوي بيعطي وجه بارز ومنحوت. الطلطيش خطوط خشنة متوازية على السطح. كل تشطيب بيعطي الواجهة طابع مختلف."),
+       ("بتقصّوا الحجر حسب المقاس؟","آه، منقص على مقاسات المشروع للواجهات والأرضيات والدرج، وبالسماكة المطلوبة."),
+       ("بتعملوا كورنيش ونعلات شبابيك بالسي إن سي؟","آه. ابعتلنا الرسمة أو صورة القطعة، ومنحفرها بماكينات السي إن سي بنفس التفاصيل، وبتوصل جاهزة للتركيب."),
+       ("بتوردوا للمقاولين وللخارج؟","منورّد للمقاولين والتجار، ومنجهّز شحنات للتصدير. حجرنا وصل لمشاريع بأمريكا."),
+       ("كيف بطلب عرض سعر؟","اتصل فينا وابعتلنا نوع الحجر والتشطيب والكمية بالمتر المربع أو الرسمة، ومنرد عليك بأسرع وقت.")],
+  c_eyebrow="تواصل معنا", c_h="اطلب عرض سعر", c_p="ابعتلنا نوع الحجر والكمية والمقاسات أو الرسمة، ومنرد عليك بأسرع وقت.",
+  c_phone="هاتف المصنع", c_addr="العنوان", addr="المنطقة الصناعية، بجانب مسلخ البلدية، الخليل، فلسطين",
+  foot="© شركة الصاحب التميمي الصناعية التجارية — الخليل", mquote="عرض سعر"),
+ "en": dict(dir="ltr", path="/en/", hl="en",
+  title="Al-Saheb Stone & Marble | Hebron Stone, CNC Cornices — Factory in Hebron",
+  desc="Hebron and Jerusalem limestone direct from our Hebron factory: all finishes, CNC-carved cornices, window sills, columns and balustrades, cut to size for contractors, distributors and export.",
+  brand="Al-Saheb Marble & Stone", nav=[("#services","Services"),("#stone","Stone"),("#finishes","Finishes"),("#faq","FAQ"),("#contact","Contact")],
+  call="Call us", kicker="Natural stone factory · Hebron",
+  h1="Authentic Hebron stone, cut and carved to your drawings",
+  intro="Al-Saheb Al-Tamimi Industrial & Commercial Co. We cut and finish Hebron limestone and CNC-carve cornices, columns and window sills for contractors, distributors and projects at home and abroad.",
+  cta1="Request a quote", trust=["Direct from the factory, no middlemen","CNC carving to your drawings","Shipped to projects in the USA"],
+  s_eyebrow="What we do", s_h="Three services, one factory", s_p="From the raw block to the ready-to-install piece.",
+  services=[("cnc","Cornices & carved elements","Ready-to-install pieces that save site time and labour.",["Cornices and coping","Window sills and door surrounds","Columns, capitals, balustrades","Restoration copies of historic details"]),
+            ("cut","Cladding cut to size","Hebron stone in every finish, cut to your project sizes.",["Villa and building facades","Floors and stairs","Boundary and retaining walls","Any thickness"]),
+            ("ship","Supply & export","Supply to contractors and distributors, export-ready shipments.",["Palletised and crated","Delivery to site","Prepared for sea freight","Samples before ordering"])],
+  st_eyebrow="Stone", st_h="Stone types", st_p="Natural limestone from the Hebron quarry region. Colours vary by batch; ask what is in stock.",
+  stones=[("Hebron White","#EDE3CF","Facades, consistent light tone"),("Golden Yellow","#D9C29A","Warm tone for villas"),("Beige & Pink","#E3C9B8","Facades and arches"),("Floor & stair stone","#CFC8BA","Honed and polished")],
+  f_eyebrow="Finishes", f_h="Hebron stone finishes", f_p="Named the way contractors know them.",
+  fins=[("dots","Mushamsham","Fine regular pointing"),("rock","Tubza","Hand-dressed rock face"),("lines","Taltish","Rough parallel tooling"),("bush","Mutabbe","Bush-hammered texture"),("split","Split face","Natural broken face"),("smooth","Honed & polished","Floors and stairs"),("antique","Antique","Aged look"),("dots","Custom","Send a sample, we match it")],
+  p_eyebrow="How it works", p_h="From our factory to your site",
+  steps=[("Send your request","Stone type, quantity, sizes or drawing."),("Quote & sample","We reply with a quote and a sample if needed."),("Production","Sawing, cutting, finishing and CNC carving."),("Packing & delivery","Palletised for site delivery or export.")],
+  q_eyebrow="FAQ", q_h="Questions about Hebron stone",
+  faq=[("What is Hebron stone?","A natural limestone quarried in the Hebron region, known for its light colour and hardness, used for facades, floors and stairs. Much of the stone sold worldwide as Jerusalem stone comes from this region."),
+       ("What is the difference between Mushamsham, Tubza and Taltish?","Mushamsham is a fine, regular pointed surface. Tubza is hand-dressed with a raised rock face. Taltish has rough parallel tool lines. Each gives a facade a different character."),
+       ("Do you cut stone to size?","Yes, we cut to your project dimensions for facades, floors and stairs, in the thickness you need."),
+       ("Do you make CNC cornices and window sills?","Yes. Send a drawing or a photo of the piece and we carve it on our CNC machines, ready to install."),
+       ("Do you export?","Yes. We supply contractors and distributors and prepare export shipments. Our stone has been shipped to projects in the United States."),
+       ("How do I request a quote?","Call us with the stone type, finish, quantity in square metres or a drawing, and we will reply as soon as possible.")],
+  c_eyebrow="Contact", c_h="Request a quote", c_p="Send the stone type, quantity, sizes or drawing and we will reply as soon as possible.",
+  c_phone="Factory phone", c_addr="Address", addr="Industrial Zone, Hebron, Palestine",
+  foot="© Al-Saheb Al-Tamimi Industrial & Commercial Co. — Hebron", mquote="Quote"),
+ "he": dict(dir="rtl", path="/he/", hl="he",
+  title="אבן חברון ישירות מהמפעל | קרניזים ועיבוד CNC — אל-סאחב, חברון",
+  desc="אבן חברון ישירות מהמפעל: עיבודי מסמסם, טובזה, טלטיש ומוטבה, קרניזים, ספי חלון, עמודים ומעקות בעיבוד CNC, חיתוך לפי מידה לקבלנים ולסוחרים.",
+  brand="אל-סאחב — אבן ושיש", nav=[("#services","שירותים"),("#stone","אבן"),("#finishes","עיבודים"),("#faq","שאלות"),("#contact","צור קשר")],
+  call="התקשרו", kicker="מפעל אבן טבעית · חברון",
+  h1="אבן חברון מקורית, חתוכה ומעובדת לפי התוכנית שלך",
+  intro="חברת אל-סאחב א-תמימי. אנחנו חותכים ומעבדים אבן חברון, ומייצרים קרניזים, עמודים וספי חלון במכונות CNC לקבלנים, לסוחרים ולפרויקטים.",
+  cta1="בקשת הצעת מחיר", trust=["ישירות מהמפעל, בלי מתווכים","עיבוד CNC לפי תוכנית","האבן שלנו יוצאה לארה״ב"],
+  s_eyebrow="מה אנחנו עושים", s_h="שלושה שירותים, מפעל אחד", s_p="מהבלוק הגולמי ועד הפריט המוכן להתקנה.",
+  services=[("cnc","קרניזים ופריטים מעובדים","פריטים מוכנים להתקנה שחוסכים לקבלן זמן וידיים עובדות.",["קרניזים וקופינג","ספי חלון ומשקופים","עמודים, כותרות ומעקות","העתקת פרטים לשימור"]),
+            ("cut","אבן חיפוי לפי מידה","אבן חברון בכל העיבודים, חתוכה למידות הפרויקט.",["חזיתות וילות ובניינים","ריצוף ומדרגות","גדרות וקירות תומכים","כל עובי"]),
+            ("ship","אספקה ויצוא","אספקה לקבלנים ולסוחרים, ומשלוחים ליצוא.",["אריזה על משטחים","הובלה לאתר","הכנה למשלוח ימי","דוגמאות לפני הזמנה"])],
+  st_eyebrow="אבן", st_h="סוגי אבן", st_p="אבן גיר טבעית מאזור המחצבות של חברון. הגוונים משתנים לפי מנה, שאלו מה במלאי.",
+  stones=[("חברון לבן","#EDE3CF","לחזיתות, גוון בהיר ואחיד"),("צהוב זהוב","#D9C29A","גוון חם לווילות"),("בז׳ וורוד","#E3C9B8","לחזיתות וקשתות"),("אבן לריצוף ומדרגות","#CFC8BA","מוחלקת ומלוטשת")],
+  f_eyebrow="עיבודים", f_h="עיבודי אבן חברון", f_p="בשמות שכל קבלן מכיר.",
+  fins=[("dots","מסמסם","שקעים קטנים וסדירים"),("rock","טובזה","סיתות ידני בולט"),("lines","טלטיש","סיתות גס בקווים"),("bush","מוטבה","שקעים קטנים על כל המשטח"),("split","מבוקע","פני אבן טבעיים"),("smooth","מוחלק ומלוטש","לריצוף ולמדרגות"),("antique","מעותק","מראה עתיק"),("dots","לפי הזמנה","שלחו דוגמה ונתאים")],
+  p_eyebrow="איך זה עובד", p_h="מהמפעל לאתר שלך",
+  steps=[("שלחו בקשה","סוג אבן, כמות, מידות או תוכנית."),("הצעת מחיר ודוגמה","נחזור עם הצעה ודוגמה לפי הצורך."),("ייצור","ניסור, חיתוך, עיבוד וכרסום CNC."),("אריזה ומשלוח","על משטחים, לאתר או ליצוא.")],
+  q_eyebrow="שאלות נפוצות", q_h="שאלות על אבן חברון",
+  faq=[("מהי אבן חברון?","אבן גיר טבעית שנחצבת באזור חברון, ידועה בגוון הבהיר ובקשיות שלה, ומשמשת לחזיתות, לריצוף ולמדרגות. חלק גדול מהאבן שנמכרת כאבן ירושלמית מגיע מהאזור הזה."),
+       ("מה ההבדל בין מסמסם, טובזה וטלטיש?","מסמסם הוא משטח עם שקעים קטנים וסדירים. טובזה היא סיתות ידני עם פנים בולטות. טלטיש הוא סיתות גס בקווים מקבילים."),
+       ("אתם חותכים לפי מידה?","כן, אנחנו חותכים למידות הפרויקט לחזיתות, לריצוף ולמדרגות, בעובי הנדרש."),
+       ("אתם מייצרים קרניזים וספי חלון ב-CNC?","כן. שלחו תוכנית או תמונה של הפריט ונייצר אותו במכונות CNC, מוכן להתקנה."),
+       ("איך מבקשים הצעת מחיר?","התקשרו ושלחו סוג אבן, עיבוד, כמות במ״ר או תוכנית, ונחזור אליכם בהקדם.")],
+  c_eyebrow="צור קשר", c_h="בקשת הצעת מחיר", c_p="שלחו סוג אבן, כמות, מידות או תוכנית ונחזור אליכם בהקדם.",
+  c_phone="טלפון המפעל", c_addr="כתובת", addr="אזור התעשייה, חברון",
+  foot="© אל-סאחב א-תמימי — חברון", mquote="הצעת מחיר"),
+}
+LABEL = {"ar":"عربي","en":"EN","he":"עב"}
+e = html.escape
 
 def page(code):
     t = L[code]
-    alternates = "".join(f'<link rel="alternate" hreflang="{L[c]["hreflang"]}" href="{SITE}{L[c]["path"]}">' for c in L)
-    alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
-    ld = {"@context":"https://schema.org","@type":"LocalBusiness","name":"شركة الصاحب التميمي الصناعية التجارية",
-          "alternateName":["Al-Saheb Al-Tamimi Stone","Al-Saheb Al-Tamimi for Trading Industrial Co."],
-          "url":SITE,"telephone":PHONE_TEL,
-          "address":{"@type":"PostalAddress","streetAddress":"Industrial Zone","addressLocality":"Hebron","addressCountry":"PS"},
-          "description":L["en"]["desc"]}
+    alts = "".join(f'<link rel="alternate" hreflang="{L[c]["hl"]}" href="{SITE}{L[c]["path"]}">' for c in L) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    ld = [{"@context":"https://schema.org","@type":"LocalBusiness","name":"الصاحب للحجر والرخام","legalName":"شركة الصاحب التميمي الصناعية التجارية",
+           "alternateName":["Al-Saheb Marble & Stone","Al-Saheb Al-Tamimi Stone"],"url":SITE,"logo":f"{SITE}/logo-light.svg","telephone":PHONE_TEL,
+           "address":{"@type":"PostalAddress","streetAddress":"Industrial Zone","addressLocality":"Hebron","addressCountry":"PS"},"description":t["desc"]},
+          {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in t["faq"]]}]
     nav = "".join(f'<a href="{h}">{x}</a>' for h,x in t["nav"])
-    langs = "".join(f'<a href="{L[c]["path"]}" lang="{c}"' + (' aria-current="page"' if c==code else '') + f'>{LANG_LABEL[c]}</a>' for c in L)
-    strip = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a,b in t["strip"])
-    cnc = "".join(f'<div class="chip"><b>{a}</b><small>{b}</small></div>' for a,b in t["cnc"])
-    stones = "".join(f'<article class="card"><div class="sw" style="background:{c}" role="img" aria-label="{a}"></div><div><h3>{a}</h3><p>{d}</p></div></article>' for a,c,d in t["stones"])
-    fins = "".join(f'<div class="chip"><b>{a}</b><small>{b}</small></div>' for a,b in t["fins"])
-    steps = "".join(f'<div><em>{i+1}</em><h3>{a}</h3><p>{b}</p></div>' for i,(a,b) in enumerate(t["steps"]))
-    logo = '<span class="logo" aria-hidden="true"><i style="background:#D9C9A8"></i><i style="background:#B8955F"></i><i style="background:#B8955F"></i><i style="background:#EDE3CF"></i></span>'
+    langs = "".join(f'<a href="{L[c]["path"]}" lang="{c}" hreflang="{c}"' + (' aria-current="page"' if c==code else '') + f'>{LABEL[c]}</a>' for c in L)
+    trust = "".join(f'<span>{I["check"]}{x}</span>' for x in t["trust"])
+    svcs = "".join(f'<article class="svc"><div class="ic">{I[ic]}</div><h3>{h}</h3><p>{p}</p><ul>' + "".join(f"<li>{li}</li>" for li in lis) + '</ul></article>' for ic,h,p,lis in t["services"])
+    stones = "".join(f'<article class="stonecard"><div class="sw" style="background:{c}"></div><div class="t"><h3>{a}</h3><p>{d}</p></div></article>' for a,c,d in t["stones"])
+    fins = "".join(f'<div class="fin"><span class="tex {k}" aria-hidden="true"></span><span><b>{a}</b><small>{b}</small></span></div>' for k,a,b in t["fins"])
+    steps = "".join(f'<div class="step"><em>0{i+1}</em><h3>{a}</h3><p>{b}</p></div>' for i,(a,b) in enumerate(t["steps"]))
+    faq = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in t["faq"])
     return f"""<!doctype html>
 <html lang="{code}" dir="{t['dir']}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{t['title']}</title>
-<meta name="description" content="{t['desc']}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(t['title'])}</title>
+<meta name="description" content="{e(t['desc'])}">
 <link rel="canonical" href="{SITE}{t['path']}">
-{alternates}
-<meta property="og:title" content="{t['title']}">
-<meta property="og:description" content="{t['desc']}">
-<meta property="og:url" content="{SITE}{t['path']}">
-<meta property="og:type" content="website">
+{alts}
+<meta property="og:title" content="{e(t['title'])}"><meta property="og:description" content="{e(t['desc'])}"><meta property="og:url" content="{SITE}{t['path']}"><meta property="og:type" content="website"><meta property="og:image" content="{SITE}/og.png">
+<meta name="theme-color" content="#3B2420">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@700;800&family=Heebo:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@700;800&family=Heebo:wght@400;700;800&family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
 <header><div class="wrap bar">
-<a class="brand" href="{t['path']}"><img src="/logo.svg" alt="{t['brand']}" height="48" style="height:48px;width:auto;display:block"></a>
-<nav aria-label="menu">{nav}</nav>
-<div class="langs">{langs}</div>
+<a class="brand" href="{t['path']}"><img src="/logo.svg" alt="{e(t['brand'])}" width="240" height="40"></a>
+<nav class="main" aria-label="menu">{nav}</nav>
+<div class="hright"><div class="langs">{langs}</div><a class="hcall" href="tel:{PHONE_TEL}">{I['phone']}{t['call']}</a></div>
 </div></header>
 <main>
-<div class="wrap hero">
+<section class="hero" style="padding:0"><div class="wrap">
 <div>
-<div class="kicker">{t['kicker']}</div>
+<span class="kicker">{t['kicker']}</span>
 <h1>{t['h1']}</h1>
 <p>{t['intro']}</p>
-<div class="btns"><a class="btn dark" href="#contact">{t['cta1']}</a><a class="btn" href="tel:{PHONE_TEL}">{t['cta2']}</a></div>
+<div class="btns"><a class="btn primary" href="#contact">{I['quote']}{t['cta1']}</a><a class="btn ghost" href="tel:{PHONE_TEL}">{I['phone']}<span class="ltr">{PHONE_DISPLAY}</span></a></div>
+<div class="trust">{trust}</div>
 </div>
-<div class="wall" role="img" aria-label="stone wall">{wall()}</div>
-</div>
-<div class="strip"><div class="wrap">{strip}</div></div>
-<section id="cnc" class="cnc"><div class="wrap"><h2>{t['cnc_h']}</h2><p class="lead">{t['cnc_lead']}</p><div class="chips">{cnc}</div></div></section>
-<section id="stone"><div class="wrap"><h2>{t['stone_h']}</h2><p class="lead">{t['stone_lead']}</p><div class="grid">{stones}</div></div></section>
-<section id="finishes" style="padding-top:0"><div class="wrap"><h2>{t['fin_h']}</h2><div class="chips" style="margin-top:20px">{fins}</div></div></section>
-<section id="process"><div class="wrap"><h2>{t['proc_h']}</h2><div class="steps" style="margin-top:24px">{steps}</div></div></section>
+<div class="heroart"><img src="/logo-light.svg" alt="" width="620" height="330"></div>
+</div></section>
+
+<section id="services"><div class="wrap">
+<div class="shead"><span class="eyebrow">{t['s_eyebrow']}</span><h2>{t['s_h']}</h2><p>{t['s_p']}</p></div>
+<div class="services">{svcs}</div>
+</div></section>
+
+<section id="stone" class="alt"><div class="wrap">
+<div class="shead"><span class="eyebrow">{t['st_eyebrow']}</span><h2>{t['st_h']}</h2><p>{t['st_p']}</p></div>
+<div class="stones">{stones}</div>
+</div></section>
+
+<section id="finishes"><div class="wrap">
+<div class="shead"><span class="eyebrow">{t['f_eyebrow']}</span><h2>{t['f_h']}</h2><p>{t['f_p']}</p></div>
+<div class="finishes">{fins}</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<div class="shead"><span class="eyebrow">{t['p_eyebrow']}</span><h2>{t['p_h']}</h2></div>
+<div class="steps">{steps}</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<div class="shead"><span class="eyebrow">{t['q_eyebrow']}</span><h2>{t['q_h']}</h2></div>
+<div class="faq">{faq}</div>
+</div></section>
+
 <section id="contact" class="contact"><div class="wrap">
-<h2>{t['contact_h']}</h2><p class="lead">{t['contact_lead']}</p>
-<div class="btns"><a class="btn dark" href="tel:{PHONE_TEL}">{t['call']}<span class="ltr">{PHONE_DISPLAY}</span></a></div>
-<address>{t['addr']}</address>
+<div class="shead"><span class="eyebrow">{t['c_eyebrow']}</span><h2>{t['c_h']}</h2><p>{t['c_p']}</p></div>
+<div class="cgrid">
+<div class="cbox"><h3>{t['c_phone']}</h3><a class="big ltr" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></div>
+<div class="cbox"><h3>{t['c_addr']}</h3><p>{t['addr']}</p></div>
+</div>
 </div></section>
 </main>
 <footer><div class="wrap"><span>{t['foot']}</span><span class="ltr">alsahebstones.com</span></div></footer>
+<div class="mbar"><a href="tel:{PHONE_TEL}">{I['phone']}{t['call']}</a><a href="#contact">{I['quote']}{t['mquote']}</a></div>
 </body>
 </html>
 """
 
 for code, t in L.items():
-    out = ROOT / t["path"].strip("/") / "index.html" if t["path"] != "/" else ROOT / "index.html"
+    out = ROOT / "index.html" if t["path"] == "/" else ROOT / t["path"].strip("/") / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(code), encoding="utf-8")
-
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = "".join(f"<url><loc>{SITE}{L[c]['path']}</loc></url>" for c in L)
-(ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+urls = "".join(f"<url><loc>{SITE}{L[c]['path']}</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{L[d]["hl"]}" href="{SITE}{L[d]["path"]}"/>' for d in L) + "</url>" for c in L)
+(ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n')
 print("ok")
