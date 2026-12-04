@@ -1,4 +1,4 @@
-:root{--ground:#F2EDE3;--ink:#1F1B16;--muted:#4A4238;--accent:#8A5A1F;--sand:#E6DCCA;--line:#DED3C0}
+:root{--ground:#EFE6D3;--ink:#3B2420;--muted:#4A4238;--accent:#8A5A1F;--sand:#E6DCCA;--line:#DED3C0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:"IBM Plex Sans Arabic","Heebo",system-ui,sans-serif;line-height:1.7}
 html[lang="en"] body{font-family:"Inter",system-ui,sans-serif}

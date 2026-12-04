@@ -128,7 +128,7 @@ def page(code):
 </head>
 <body>
 <header><div class="wrap bar">
-<a class="brand" href="{t['path']}">{logo}{t['brand']}</a>
+<a class="brand" href="{t['path']}"><img src="/logo.svg" alt="{t['brand']}" height="48" style="height:48px;width:auto;display:block"></a>
 <nav aria-label="menu">{nav}</nav>
 <div class="langs">{langs}</div>
 </div></header>
@@ -166,5 +166,4 @@ for code, t in L.items():
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 urls = "".join(f"<url><loc>{SITE}{L[c]['path']}</loc></url>" for c in L)
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-(ROOT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="15" height="15" fill="#D9C9A8"/><rect x="17" width="15" height="15" fill="#B8955F"/><rect y="17" width="15" height="15" fill="#B8955F"/><rect x="17" y="17" width="15" height="15" fill="#1F1B16"/></svg>')
 print("ok")
